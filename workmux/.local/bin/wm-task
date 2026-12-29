@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ ${1-} == --help || $# -gt 1 ]]; then
+  echo 'wm-task [branch]   Create or reopen a worktree.'
+  exit 0
+fi
+if [[ -z ${TMUX-} ]]; then
+  echo 'Run wm-project in your repository first.' >&2
+  exit 1
+fi
+if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
+  echo 'Worktrees require a Git repository. Press Ctrl+b then c for a new window.' >&2
+  exit 1
+fi
+if [[ -n ${TMUX_PANE:-} ]]; then
+  session=$(tmux display-message -p -t "$TMUX_PANE" '#S')
+else
+  session=$(tmux display-message -p '#S')
+fi
+branch=${1-}
+if [[ -z $branch ]]; then
+  printf 'Project  %s\n\n' "$session"
+  read -r -p 'Branch (Enter to cancel) > ' branch || exit 0
+  [[ -n $branch ]] || exit 0
+fi
+if [[ $branch == -* || $branch == @* ]] || ! git check-ref-format --branch "$branch" >/dev/null; then
+  echo 'Invalid branch name.' >&2
+  exit 1
+fi
+workmux add "$branch" --no-pane-cmds --parent-session "$session" --open-if-exists
+
+# tmux 3.4 popups have no TMUX_PANE. Select by path, even with a custom prefix.
+if target=$(workmux path "$branch" 2>/dev/null); then
+  while read -r window start; do
+    if [[ $start == "$target" ]]; then
+      tmux select-window -t "$window"
+      break
+    fi
+  done < <(tmux list-panes -s -t "=$session:" -F '#{window_id} #{pane_start_path}')
+fi

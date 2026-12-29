@@ -1,0 +1,10 @@
+*.local
+!.local/
+*.swp
+.env
+.env.*
+*.pem
+*.key
+*history
+.zcompdump*
+node_modules/

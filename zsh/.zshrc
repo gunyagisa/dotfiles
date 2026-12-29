@@ -1,28 +1,29 @@
-export LANG=ja_JP.UTF-8
+typeset -U path fpath
+if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv zsh)"
+fi
+path=("$HOME/.local/bin" $path)
+export PATH
 
-# Color setting
-autoload -Uz colors
-colors
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+  source "$NVM_DIR/nvm.sh"
+fi
 
-# Prompt
-PROMPT="%{$fg_bold[green]%}%n@%m%{${reset_color}%} %~
-%# "
+for module in options history completions aliases; do
+  source "$HOME/.config/zsh/$module.zsh"
+done
+unset module
 
-autoload -Uz compinit
-compinit
-
-zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
-
-setopt no_beep
-setopt auto_cd
-cdpath=(.. ~)
-
-# Alias
-alias sudo='sudo '
-alias vim='nvim'
-alias la='ls -a'
-alias ll='ls -lh'
-alias mkdir='mkdir -p'
-alias ls='ls -F --color=auto'
-alias dirs='dirs -v'
-
+if [[ -o zle && -t 0 && $TERM != dumb ]] && (( $+commands[fzf] )) && fzf --help | grep -q -- "--zsh"; then
+  source <(fzf --zsh)
+fi
+if [[ -t 0 && $TERM != dumb ]] && (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh)"
+fi
+if [[ -o zle && -t 0 && $TERM != dumb ]] && (( $+commands[starship] )); then
+  eval "$(starship init zsh)"
+fi
+if [[ -r "$HOME/.zshrc.local" ]]; then
+  source "$HOME/.zshrc.local"
+fi

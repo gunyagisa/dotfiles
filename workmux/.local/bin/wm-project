@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ ${1-} == --help || $# -gt 1 ]]; then
+  echo 'wm-project [name | path | --inbox]'
+  exit 0
+fi
+if [[ ${1-} == --inbox ]]; then
+  name=inbox
+  root="$HOME/.local/share/workmux/inbox"
+  mkdir -p -- "$root"
+else
+  repo=${1:-$PWD}
+  if [[ ! -d $repo && -d $HOME/projects/$repo ]]; then repo="$HOME/projects/$repo"; fi
+  if root=$(git -C "$repo" rev-parse --show-toplevel 2>/dev/null); then
+    common=$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)
+    if [[ $common == */.git ]]; then root=${common%/.git}; fi
+  elif [[ $# == 1 && -d $repo ]]; then
+    root=$(cd -- "$repo" && pwd -P)
+    echo 'Outside Git. Press Ctrl+b then c for a new tmux window.' >&2
+  else
+    echo 'Run from a Git repository or specify a project directory.' >&2
+    exit 1
+  fi
+  name=${root##*/}
+  name=${name//[^[:alnum:]_-]/-}
+  [[ $name != -* && -n $name ]] || name="project-$name"
+  [[ $name != inbox ]] || name=project-inbox
+fi
+
+target="=$name:"
+if tmux has-session -t "$target" 2>/dev/null; then
+  saved=$(tmux show-options -qv -t "$target" @wm_project_root)
+  if [[ $saved != "$root" ]]; then
+    echo "Another tmux session already uses the name $name." >&2
+    exit 1
+  fi
+else
+  tmux new-session -d -s "$name" -n main -c "$root" \; set-option -t "$target" @wm_project_root "$root"
+fi
+if [[ -n ${TMUX-} ]]; then
+  exec tmux switch-client -t "$target"
+else
+  exec tmux attach-session -t "$target"
+fi

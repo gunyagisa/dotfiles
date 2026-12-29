@@ -1,0 +1,30 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Tokyo Night
+add_newline = false
+format = '$directory$git_branch$git_commit$git_status$line_break$character'
+
+[directory]
+style = 'bold #7aa2f7'
+repo_root_style = 'bold #7dcfff'
+format = '[$path]($style)[$read_only]($read_only_style) '
+truncate_to_repo = true
+truncation_length = 0
+
+[git_branch]
+only_attached = true
+symbol = ' '
+style = '#bb9af7'
+format = '[$symbol$branch]($style) '
+
+[git_commit]
+style = '#bb9af7'
+format = '[@$hash]($style) '
+
+[git_status]
+style = '#e0af68'
+format = '([$all_status$ahead_behind]($style) )'
+
+[character]
+success_symbol = '[❯](bold #9ece6a)'
+error_symbol = '[❯](bold #f7768e)'

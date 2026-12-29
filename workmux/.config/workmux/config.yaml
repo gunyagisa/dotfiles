@@ -1,0 +1,26 @@
+# One window per task in the current project's tmux session.
+mode: window
+nerdfont: true
+base_branch: auto
+window_placement: rightmost
+merge_keep: true
+confirm_unmerged_removal: true
+panes:
+  - focus: true
+
+# tmux displays the icons itself.
+status_format: false
+status_icons:
+  working: "#[fg=#7aa2f7]●"
+  waiting: "#[fg=#e0af68]◆"
+  done: "#[fg=#9ece6a]✓"
+dashboard:
+  sort_mode: priority
+  agent_columns: [number, status, project, worktree, git, time]
+  close_on_jump: true
+sidebar:
+  position: left
+  width: 30
+  layout: compact
+  sort: priority
+  group_by: session
